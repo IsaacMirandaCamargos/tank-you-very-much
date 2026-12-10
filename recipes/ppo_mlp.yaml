@@ -1,0 +1,65 @@
+# Receita: PPO + MLPPolicyNet + currículo (train.py).
+# Valores de partida usuais do PPO; ainda não ajustados para este jogo.
+
+run:
+  seed: 7
+  device: cuda              # só GPU
+  threads: 0                # 0 = padrão do torch (só CPU)
+  out_dir: checkpoints/ppo_mlp
+  log_dir: logs/ppo_mlp
+  max_minutes: 0            # 0 = sem limite de tempo
+
+env:
+  max_steps: 800
+
+model:
+  name: MLPPolicyNet
+  hidden: 256
+  emb_dim: 4
+  scalar_emb_dim: 4
+  action_head: joint        # joint | factored (item 11)
+  mask_actions: true        # item 06
+
+optim:
+  lr: 3.0e-4
+  grad_clip: 0.5
+
+rl:
+  gamma: 0.997              # por passo do mundo (item 02)
+  gae_lambda: 0.95          # item 03
+  value_coef: 0.5
+  entropy_coef: 0.01        # item 05: cai linearmente até o final
+  entropy_coef_final: 0.002
+
+rollout:
+  n_envs: 48                # GPU compartilhada: lote grande, poucas chamadas
+  rounds: 32                # passos do mundo por ambiente: ~4000 decisões
+
+ppo:
+  epochs: 4
+  minibatch: 512
+  clip: 0.2
+  target_kl: 0.02           # interrompe as épocas se a KL passar de 1,5x
+
+curriculum:                 # item 07
+  promote_at: 0.7           # vitória na avaliação contra o degrau atual
+  keep_previous: 0.25       # fração das partidas em degraus anteriores
+  stages:
+    - idle
+    - random
+    - {bot: heuristic, noise: 0.95}
+    - {bot: heuristic, noise: 0.8}
+    - {bot: heuristic, noise: 0.5}
+    - heuristic
+
+eval:                       # item 01
+  every: 25                 # ajustes entre avaliações
+  games: 20
+  opponents: [random, heuristic]   # o degrau atual entra automaticamente
+  best_by: heuristic        # best.pt = maior (vitória, saldo) contra este
+  at_start: true
+
+schedule:
+  updates: 1000
+  log_every: 1
+  recent_games: 40          # janela das métricas de treino no log
