@@ -1,0 +1,8 @@
+{
+  "time": "Tank You Very Much",
+  "integrantes": [
+    {"nome": "Isaac Miranda Camargos", "matricula": "CONVIDADO"},
+    {"nome": "Nicole Maia Argondiza", "matricula": "CONVIDADO"}
+  ],
+  "alteracoes": "Agente: troquei o modelo mínimo (média espacial + linear) por uma CNN ator-crítico com embeddings categóricos, 3 convoluções e máscara das ações proibidas (mover contra muro/torre, atirar recarregando), calculada só da observação. Treino: troquei o REINFORCE sem baseline por PPO com GAE por tanque, desconto por passo do mundo (gamma 0,997), 48 ambientes em paralelo, corte 0,2, parada por KL e coeficiente de entropia decrescente. Adicionei currículo de adversários (idle, random, heuristic com ruído 0,95/0,8/0,5, heuristic) e avaliação com seeds fixas, que salva o melhor checkpoint por vitória e saldo contra o heuristic."
+}
